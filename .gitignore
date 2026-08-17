@@ -1,0 +1,66 @@
+# ============================================================
+# Dependencias e artefato de build: recriados por install/build.
+# ============================================================
+node_modules/
+.pnp/
+.next/
+out/
+dist/
+build/
+target/
+vendor/
+.turbo/
+.cache/
+.parcel-cache/
+coverage/
+.nyc_output/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# ============================================================
+# Area de trabalho dos agentes (.codex/ e .hostrios/).
+# Guardam backup, dump de banco, perfil de navegador, sessao e
+# SEGREDO em texto claro. Nada ali e codigo do produto, e sao a
+# rede de rollback local: nunca devem sair da maquina.
+# Ignorar a pasta INTEIRA e proposital. Ignorar apenas private/ e
+# backups/, como estava antes, deixava passar .codex/work (2,7 GB
+# no HubIPTV) e .codex/browser-profile (235 MB no HubStream).
+# ============================================================
+.codex/
+.hostrios/
+
+# ============================================================
+# Segredo. Um commit com credencial nao se desfaz: mesmo removido
+# depois, o valor permanece no historico e precisa ser rotacionado.
+# ============================================================
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+id_rsa*
+id_ed25519*
+*secret*.json
+*secrets*.local*
+*access.local*
+*credentials*.local*
+
+# ============================================================
+# Log, temporario e lixo de sistema
+# ============================================================
+*.log
+logs/
+tmp/
+.tmp/
+.tmp.driveupload/
+Thumbs.db
+.DS_Store
+*.swp

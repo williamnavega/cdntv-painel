@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Monitor CDN TV</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <link rel="stylesheet" href="/styles.css?v=20260730-channel-actions-contrast" />
+    <link rel="stylesheet" href="/ui-normalization.css?v=20260730-ui-normalization" />
+  </head>
+  <body>
+    <main id="loginView" class="login-shell">
+      <section class="login-panel">
+        <div class="brand-mark">H</div>
+        <h1>Monitor CDN TV</h1>
+        <p>Operação Unir Telecom</p>
+        <div class="login-tabs login-tabs-wide">
+          <button type="button" id="passwordLoginTab" class="active">E-mail e senha</button>
+          <button type="button" id="phoneLoginTab">Telefone</button>
+          <button type="button" id="forgotLoginTab">Trocar senha</button>
+          <button type="button" id="registerLoginTab">Solicitar acesso</button>
+        </div>
+        <form id="loginForm">
+          <label>E-mail<input id="email" type="email" autocomplete="username" required /></label>
+          <label>Senha<input id="password" type="password" autocomplete="current-password" required /></label>
+          <div class="login-options">
+            <label class="check"><input id="rememberLogin" type="checkbox" /> Lembrar e-mail neste computador</label>
+            <button type="button" id="forgotPasswordShortcut" class="text-button">Esqueci/trocar senha</button>
+          </div>
+          <button type="submit">Entrar</button>
+          <div id="loginError" class="error"></div>
+        </form>
+        <form id="phoneLoginForm" class="hidden">
+          <label>Telefone cadastrado<input id="loginPhone" inputmode="tel" autocomplete="tel" placeholder="75983092517" required /></label>
+          <button type="submit">Enviar código</button>
+          <div id="phoneLoginMessage" class="error"></div>
+        </form>
+        <form id="codeLoginForm" class="hidden">
+          <label>Código recebido<input id="loginCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required /></label>
+          <button type="submit">Validar e entrar</button>
+          <button type="button" id="backToPhone" class="ghost">Trocar telefone</button>
+          <div id="codeLoginMessage" class="error"></div>
+        </form>
+        <form id="forgotPasswordForm" class="hidden">
+          <label>E-mail cadastrado<input id="forgotEmail" type="email" autocomplete="email" required /></label>
+          <button type="submit">Enviar link de troca</button>
+          <div id="forgotPasswordMessage" class="error"></div>
+        </form>
+        <form id="resetPasswordForm" class="hidden">
+          <label>Nova senha<input id="resetNewPassword" type="password" autocomplete="new-password" minlength="8" required /></label>
+          <label>Confirmar nova senha<input id="resetConfirmPassword" type="password" autocomplete="new-password" minlength="8" required /></label>
+          <button type="submit">Alterar senha</button>
+          <div id="resetPasswordMessage" class="error"></div>
+        </form>
+        <form id="registerRequestForm" class="hidden">
+          <label>Nome<input id="registerName" required /></label>
+          <label>E-mail<input id="registerEmail" type="email" required /></label>
+          <label>Telefone<input id="registerPhone" inputmode="tel" required /></label>
+          <label>Perfil solicitado<select id="registerRole"><option value="viewer">Somente visualização</option><option value="operator">Operador</option></select></label>
+          <label>Senha desejada<input id="registerPassword" type="password" minlength="8" placeholder="Opcional, admin pode definir" /></label>
+          <button type="submit">Enviar para aprovação</button>
+          <div id="registerRequestMessage" class="error"></div>
+        </form>
+      </section>
+    </main>
+
+    <div id="appView" class="app hidden">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span></span><strong>HubPainelIPTV</strong>
+          <button id="sidebarToggle" class="sidebar-toggle" type="button" title="Recolher menu"><i data-lucide="panel-left-close"></i></button>
+        </div>
+        <nav class="side-menu">
+          <details open>
+            <summary><i data-lucide="layout-dashboard"></i><span>Monitoramento</span></summary>
+            <a href="#dashboard" class="active"><i data-lucide="activity"></i>Analise</a>
+            <a href="#channels"><i data-lucide="tv"></i>Canais CDN</a>
+            <a href="#audience"><i data-lucide="bar-chart-3"></i>Mais assistidos</a>
+            <a href="#attention"><i data-lucide="siren"></i>Canais em Atenção</a>
+            <a href="#noc"><i data-lucide="monitor-dot"></i>NOC ao vivo</a>
+            <a href="#network"><i data-lucide="radio-tower"></i>Rede</a>
+            <a href="#alerts"><i data-lucide="bell-ring"></i>Alertas</a>
+          </details>
+          <details data-admin-only open>
+            <summary><i data-lucide="shield-check"></i><span>Autenticacao</span></summary>
+            <a href="#bridge"><i data-lucide="route"></i>Ponte Multi Provedor</a>
+            <a href="#cdnAuth"><i data-lucide="key-round"></i>Auth CDN</a>
+            <a href="#cdnMigration"><i data-lucide="copy-plus"></i>Migração entre CDNs</a>
+            <a href="#streamSwap"><i data-lucide="replace"></i>Troca de Fluxos</a>
+            <a href="#m3u"><i data-lucide="list-video"></i>Buscar M3U</a>
+          </details>
+          <details data-admin-only open>
+            <summary><i data-lucide="settings"></i><span>Operacao</span></summary>
+            <a href="#devices"><i data-lucide="monitor-x"></i>Limpar dispositivos</a>
+            <a href="#cdnResources"><i data-lucide="plug-zap"></i>Recursos CDN</a>
+            <a href="#smartOrganizer"><i data-lucide="wand-sparkles"></i>Organização Inteligente</a>
+            <a href="#users"><i data-lucide="users"></i>Usuários do sistema</a>
+            <a href="#settings"><i data-lucide="sliders-horizontal"></i>Configuracoes</a>
+          </details>
+          <details>
+            <summary><i data-lucide="circle-help"></i><span>Ajuda</span></summary>
+            <a href="#help"><i data-lucide="book-open-text"></i>Como usar</a>
+            <a href="#audit" data-admin-only><i data-lucide="clipboard-list"></i>Logs / Auditoria</a>
+            <a href="/docs-api-cdntv-auth.md" target="_blank"><i data-lucide="file-text"></i>Documentacao API</a>
+          </details>
+        </nav>
+      </aside>
+      <button id="mobileSidebarBackdrop" class="mobile-sidebar-backdrop" type="button" aria-label="Fechar menu lateral"></button>
+      <section class="main">
+        <header class="topbar">
+          <button id="mobileSidebarToggle" class="ghost action-button mobile-sidebar-toggle" type="button" title="Abrir menu" aria-label="Abrir menu" aria-expanded="false"><i data-lucide="menu"></i><span>Menu</span></button>
+          <div class="search-pill">
+            <i data-lucide="search"></i>
+            <input id="globalSearch" placeholder="Buscar canal, usuário, dispositivo ou recurso" />
+          </div>
+          <div class="top-title">
+            <small>CDN TV</small>
+            <h2 id="pageTitle">Dashboard</h2>
+          </div>
+          <nav class="top-modules" aria-label="Atalhos principais">
+            <button data-route="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
+            <button data-route="channels"><i data-lucide="tv"></i><span>IPTV</span></button>
+            <button data-route="attention"><i data-lucide="siren"></i><span>Atenção</span></button>
+            <button data-route="noc"><i data-lucide="monitor-dot"></i><span>NOC</span></button>
+            <button data-route="network"><i data-lucide="radio-tower"></i><span>Rede</span></button>
+            <button data-route="alerts"><i data-lucide="bell-ring"></i><span>Alertas</span></button>
+            <button data-route="bridge" data-admin-only><i data-lucide="route"></i><span>Auth</span></button>
+          </nav>
+          <div class="topbar-actions">
+            <button id="collectNow" class="ghost action-button" title="Coletar dados agora"><i data-lucide="refresh-cw"></i><span>Coletar</span></button>
+            <button id="changePasswordShortcut" class="ghost action-button" type="button" title="Trocar minha senha"><i data-lucide="lock-keyhole"></i><span>Senha</span></button>
+            <button id="themeToggle" class="ghost action-button theme-toggle" type="button" title="Alternar tema"><i data-lucide="moon"></i><span>Tema</span></button>
+            <button id="profileButton" class="user-pill" type="button"><i data-lucide="circle-user-round"></i><span id="userBadge"></span></button>
+            <button id="logout" class="danger action-button" title="Sair do painel"><i data-lucide="log-out"></i><span>Sair</span></button>
+          </div>
+        </header>
+
+        <section id="dashboardPage" class="page dashboard-page">
+          <div class="dashboard-command">
+            <div>
+              <strong>CDN TV MONITOR</strong>
+              <h1>Dashboard Geral</h1>
+              <p>Visão completa da operação CDN em tempo real com canais, rede, audiência, alertas e autenticação.</p>
+            </div>
+            <div class="dashboard-command-actions">
+              <span id="dashboardPeriodBadge" class="dashboard-badge"><i data-lucide="calendar-days"></i>Últimas 24h</span>
+              <span id="dashboardOnlineBadge" class="dashboard-badge online"><i data-lucide="wifi"></i>Online</span>
+              <button id="dashboardRefresh" class="dashboard-refresh" type="button"><i data-lucide="refresh-cw"></i>Atualizar</button>
+              <div class="view-controls" aria-label="Controles do dashboard">
+                <button id="toggleKpis" class="ghost" type="button">KPIs</button>
+                <button id="toggleCharts" class="ghost" type="button">Gráficos</button>
+                <button id="toggleDetails" class="ghost" type="button">Detalhes</button>
+                <button id="showDashboardAll" class="ghost" type="button">Tudo</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="dashboardKpis" class="noc-kpis dashboard-block">
+            <article class="accent-blue"><div><i data-lucide="activity"></i><span>Canais Stable</span></div><strong id="kpiStable">0</strong><small>Operação normal</small></article>
+            <article class="accent-amber"><div><i data-lucide="triangle-alert"></i><span>Canais Unstable</span></div><strong id="kpiUnstable">0</strong><small>Requer atenção</small></article>
+            <article class="accent-red"><div><i data-lucide="power-off"></i><span>Canais Offline</span></div><strong id="kpiOffline">0</strong><small>Sem resposta</small></article>
+            <article class="accent-red"><div><i data-lucide="siren"></i><span>Caíram hoje</span></div><strong id="kpiFallen">0</strong><small>Eventos no dia</small></article>
+            <article class="accent-cyan"><div><i data-lucide="users"></i><span>Conexões ativas</span></div><strong id="kpiConnections">0</strong><small>Viewers CDN agora</small></article>
+            <article class="accent-purple"><div><i data-lucide="gauge"></i><span>Saúde atual</span></div><strong id="kpiHealth">0%</strong><small>Stable / total</small></article>
+            <article class="accent-orange"><div><i data-lucide="radio-tower"></i><span>Rede estimada</span></div><strong id="kpiNetwork">0</strong><small>Mbps de bitrate</small></article>
+            <article class="accent-green"><div><i data-lucide="clock-3"></i><span>Última coleta</span></div><strong id="kpiLast">-</strong><small id="kpiCollectorStatus">Worker automático</small></article>
+          </div>
+
+          <div id="dashboardCharts" class="noc-grid dashboard-block">
+            <article class="noc-card span-2">
+              <div class="noc-card-head"><h3>Ranking SLA / MTTR / MTBF</h3><span id="dashboardSlaLabel">24h</span></div>
+              <div class="table-wrap dark-table no-padding">
+                <table>
+                  <thead><tr><th>#</th><th>Canal</th><th>Status</th><th>SLA</th><th>Quedas</th><th>Tempo fora</th></tr></thead>
+                  <tbody id="dashboardSlaBody"></tbody>
+                </table>
+              </div>
+            </article>
+            <article class="noc-card">
+              <div class="noc-card-head"><h3>Status dos canais</h3><span id="dashboardStatusTotal">0 canais</span></div>
+              <canvas id="statusChart"></canvas>
+            </article>
+            <article class="noc-card span-2">
+              <div class="noc-card-head"><h3>NOC em tempo real</h3><span id="dashboardNocState">-</span></div>
+              <div class="noc-live-board" id="dashboardNocBoard"></div>
+            </article>
+            <article class="noc-card span-2">
+              <div class="noc-card-head"><h3>Instáveis por hora</h3><span>últimas 24h</span></div>
+              <canvas id="hourlyChart"></canvas>
+            </article>
+            <article class="noc-card">
+              <div class="noc-card-head"><h3>Quedas por canal</h3><span>7 dias</span></div>
+              <canvas id="fallsChart"></canvas>
+            </article>
+            <article class="noc-card">
+              <div class="noc-card-head"><h3>Conexões por canal</h3><span id="channelConnectionsSource">Viewers</span></div>
+              <canvas id="channelConnectionsChart"></canvas>
+            </article>
+            <article class="noc-card">
+              <div class="noc-card-head"><h3>Oscilação de bitrate</h3><span id="dashboardBitrateSummary">0 canais</span></div>
+              <canvas id="bitrateOscillationChart"></canvas>
+            </article>
+            <article class="noc-card">
+              <div class="noc-card-head"><h3>Autenticação CDN</h3><span>24h</span></div>
+              <canvas id="authStatusChart"></canvas>
+            </article>
+            <article class="noc-card span-2">
+              <div class="noc-card-head"><h3>Status por coleta</h3><span>worker</span></div>
+              <canvas id="runsChart"></canvas>
+            </article>
+          </div>
+
+          <div id="dashboardDetails" class="dashboard-details dashboard-block">
+            <section class="noc-card">
+              <div class="noc-card-head"><h3>Top canais por audiência</h3><a href="#audience">Ver ranking</a></div>
+              <div class="table-wrap dark-table no-padding">
+                <table>
+                  <thead><tr><th>Canal</th><th>Conexões</th></tr></thead>
+                  <tbody id="channelConnectionsBody"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="noc-card">
+              <div class="noc-card-head"><h3>Canais instáveis / ruins agora</h3><a href="#attention">Atenção</a></div>
+              <div class="table-wrap dark-table no-padding">
+                <table>
+                  <thead><tr><th>N.</th><th>Canal</th><th>Status</th><th>Bitrate</th><th>Tempo ruim</th><th>Ação</th></tr></thead>
+                  <tbody id="problemChannelsBody"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="noc-card">
+              <div class="noc-card-head"><h3>Eventos recentes</h3><a href="#audit" data-admin-only>Logs</a></div>
+              <div id="recentEventsList" class="event-list"></div>
+            </section>
+            <section class="noc-card">
+              <div class="noc-card-head"><h3>Canais mais instáveis - 7 dias</h3><a href="#noc">SLA</a></div>
+              <div class="table-wrap dark-table no-padding">
+                <table>
+                  <thead><tr><th>Canal</th><th>Quedas</th><th>Tempo fora</th><th>Alertas</th></tr></thead>
+                  <tbody id="unstableRankingBody"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="noc-card">
+              <div class="noc-card-head">
+                <div>
+                  <h3>Limpeza rápida de dispositivos</h3>
+                  <p class="muted-text">Consulta sob demanda para evitar carga desnecessária na CDN.</p>
+                </div>
+                <div class="row-actions">
+                  <button id="dashLoadDevices" class="ghost" type="button">Carregar</button>
+                  <button id="dashOpenDevices" class="ghost" type="button">Tela completa</button>
+                </div>
+              </div>
+              <p id="dashDevicesStatus" class="muted-text">Clique em carregar para buscar dispositivos ativos.</p>
+              <div id="dashDevicesList" class="compact-device-list"></div>
+              <div class="toolbar">
+                <button id="dashSelectDevices" class="ghost" type="button" disabled>Selecionar todos</button>
+                <button id="dashClearSelectedDevices" class="danger" type="button" disabled>Limpar selecionados</button>
+              </div>
+            </section>
+            <section class="noc-card">
+              <div class="noc-card-head"><h3>Alertas inteligentes</h3><a href="#alerts">Configurar</a></div>
+              <div id="dashboardAlertsList" class="event-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="networkPage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>Rede CDN</strong>
+              <h1>Consumo atual de rede</h1>
+              <p>Estimativa em tempo real baseada no bitrate coletado dos canais ativos da CDN.</p>
+            </div>
+            <button id="reloadNetwork" class="ghost">Atualizar</button>
+          </div>
+          <div class="kpis bridge-kpis">
+            <article><span>Consumo total</span><strong id="netTotal">0</strong><small>Mbps estimado</small></article>
+            <article><span>Stable</span><strong id="netStable">0</strong><small>Mbps saudável</small></article>
+            <article><span>Unstable</span><strong id="netUnstable">0</strong><small>Mbps em atenção</small></article>
+            <article><span>Offline</span><strong id="netOffline">0</strong><small>Sem tráfego</small></article>
+            <article><span>Canais</span><strong id="netChannels">0</strong><small>Monitorados</small></article>
+          </div>
+          <section class="users-card">
+            <h3>Maiores consumos agora</h3>
+            <div id="networkTopList" class="event-list"></div>
+          </section>
+        </section>
+
+        <section id="alertsPage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>Alertas CDN</strong>
+              <h1>Canais com mais problema</h1>
+              <p>Fila operacional com sinal piscando para canais instáveis/offline e histórico de envios.</p>
+            </div>
+            <button id="reloadAlerts" class="ghost">Atualizar</button>
+          </div>
+          <section class="users-card">
+            <h3>Problemas ativos</h3>
+            <div id="alertsProblemList" class="event-list"></div>
+          </section>
+          <section class="users-card">
+            <h3>Últimos alertas WhatsApp</h3>
+            <div id="alertsDeliveryList" class="event-list"></div>
+          </section>
+        </section>
+
+        <section id="operationPage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>Operação CDN</strong>
+              <h1>Saúde geral da operação</h1>
+              <p>Resumo da última coleta, canais em atenção e ponte de autenticação.</p>
+            </div>
+            <button id="reloadOperation" class="ghost">Atualizar</button>
+          </div>
+          <div class="kpis bridge-kpis">
+            <article><span>Última coleta</span><strong id="opLast">-</strong><small>Status do worker</small></article>
+            <article><span>Problemas ativos</span><strong id="opProblems">0</strong><small>Canais em atenção</small></article>
+            <article><span>Auth URLs</span><strong id="opProviders">0</strong><small>Ativas</small></article>
+            <article><span>URLs offline</span><strong id="opProvidersOffline">0</strong><small>Falhas de auth</small></article>
+            <article><span>Tráfego</span><strong id="opTraffic">0</strong><small>Mbps atual</small></article>
+          </div>
+          <section class="users-card">
+            <h3>Resumo operacional</h3>
+            <div id="operationSummary" class="event-list"></div>
+          </section>
+        </section>
+
+        <section id="nocPage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>NOC ao vivo</strong>
+              <h1>Monitoramento operacional CDN</h1>
+              <p>SLA, MTTR/MTBF, watchdog da coleta, falhas em massa, anomalias de bitrate e janelas de manutenção.</p>
+            </div>
+            <button id="reloadNoc" class="ghost">Atualizar</button>
+          </div>
+          <div class="kpis bridge-kpis">
+            <article><span>Status NOC</span><strong id="nocStatus">-</strong><small>Operação geral</small></article>
+            <article><span>Watchdog</span><strong id="nocWatchdog">-</strong><small>Última coleta</small></article>
+            <article><span>Falha em massa</span><strong id="nocMass">0</strong><small>Últimas 2h</small></article>
+            <article><span>Anomalias bitrate</span><strong id="nocBitrate">0</strong><small>Canais Stable suspeitos</small></article>
+            <article><span>Manutenção</span><strong id="nocMaintenance">0</strong><small>Janelas ativas</small></article>
+          </div>
+          <section class="charts bridge-charts">
+            <article>
+              <h3>Oscilação de bitrate</h3>
+              <canvas id="nocBitrateOscillationChart"></canvas>
+            </article>
+            <article>
+              <h3>Canais com maior oscilação</h3>
+              <div id="nocBitrateOscillationList" class="event-list"></div>
+              <div class="pagination compact-pagination">
+                <button id="prevNocOscillation" class="ghost" type="button">Anterior</button>
+                <span id="nocOscillationPageInfo">1/1</span>
+                <button id="nextNocOscillation" class="ghost" type="button">Próxima</button>
+              </div>
+            </article>
+          </section>
+          <section class="users-card">
+            <div class="section-title-row">
+              <h3>Ranking SLA / MTTR / MTBF</h3>
+              <button id="hideSlaInfo" class="ghost compact-button" type="button">Ocultar explicação</button>
+            </div>
+            <div id="slaInfoBox" class="info-callout">
+              SLA calculado pela disponibilidade do canal no período selecionado. O tempo fora considera eventos em que o canal ficou Unstable ou Offline até retornar para Stable. Canais desativados e canais Offline atuais não entram na lista do NOC ao vivo.
+            </div>
+            <div class="toolbar">
+              <select id="nocReliabilityPeriod">
+                <option value="24 hours">24 horas</option>
+                <option value="7 days" selected>7 dias</option>
+                <option value="30 days">30 dias</option>
+              </select>
+            </div>
+            <div class="table-wrap no-padding">
+              <table>
+                <thead><tr><th>Canal</th><th>Status</th><th>SLA</th><th>Quedas</th><th>Tempo fora</th><th>MTTR</th><th>MTBF</th></tr></thead>
+                <tbody id="nocReliabilityBody"></tbody>
+              </table>
+            </div>
+            <div class="pagination compact-pagination">
+              <button id="prevNocReliability" class="ghost" type="button">Anterior</button>
+              <span id="nocReliabilityPageInfo">1/1</span>
+              <button id="nextNocReliability" class="ghost" type="button">Próxima</button>
+            </div>
+          </section>
+          <section class="users-card">
+            <h3>Falhas em massa e anomalias</h3>
+            <div id="nocSignalsList" class="event-list"></div>
+          </section>
+          <section class="users-card" data-admin-only>
+            <h3>Janela de manutenção</h3>
+            <form id="maintenanceForm" class="provider-form">
+              <input name="title" placeholder="Título da manutenção" required />
+              <select name="scope"><option value="global">Global</option><option value="channel">Canal específico</option></select>
+              <input name="channelId" placeholder="ID do canal se específico" />
+              <input name="startsAt" type="datetime-local" required />
+              <input name="endsAt" type="datetime-local" required />
+              <select name="active"><option value="true">Ativa</option><option value="false">Inativa</option></select>
+              <textarea name="notes" placeholder="Observações"></textarea>
+              <button type="submit">Agendar</button>
+            </form>
+            <div id="maintenanceList" class="event-list"></div>
+          </section>
+        </section>
+
+        <section id="attentionPage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>NOC CDN</strong>
+              <h1>Canais em Atenção</h1>
+              <p>Canais com recorrência, criticidade, silenciados ou acompanhados pela operação. <span id="attentionAutoStatus">Auto 30s ativo ao abrir a tela.</span></p>
+            </div>
+            <div class="hero-actions">
+              <select id="badChannelReportPeriod" aria-label="Período do relatório">
+                <option value="24 hours">24 horas</option>
+                <option value="7 days" selected>7 dias</option>
+                <option value="30 days">30 dias</option>
+              </select>
+              <button id="exportBadChannelsCsv" class="ghost" type="button">Exportar CSV</button>
+              <button id="exportBadChannelsPdf" class="ghost" type="button">Exportar PDF</button>
+              <button id="reloadAttention" class="ghost" type="button">Atualizar</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <input id="attentionSearch" placeholder="Buscar canal em atenção" />
+            <select id="attentionSeverity">
+              <option value="">Todas criticidades</option>
+              <option value="Crítico">Crítico</option>
+              <option value="Alto">Alto</option>
+              <option value="Médio">Médio</option>
+              <option value="Baixo">Baixo</option>
+            </select>
+          </div>
+          <section class="users-card">
+            <div class="table-wrap no-padding">
+              <table>
+                <thead><tr><th>Canal</th><th>Status</th><th>Criticidade</th><th>Quedas hoje</th><th>Tempo fora hoje</th><th>Maior queda</th><th>Alertas</th><th>Ações</th></tr></thead>
+                <tbody id="attentionBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="channelsPage" class="page hidden normalized-page">
+          <header class="page-heading">
+            <div>
+              <span class="page-eyebrow">Monitoramento / IPTV</span>
+              <h1>Canais CDN</h1>
+              <p>Acompanhe o estado dos canais e execute ações operacionais com segurança.</p>
+            </div>
+            <button id="refreshChannels" class="page-action-button" type="button" aria-label="Atualizar dados" title="Atualizar dados"><i data-lucide="refresh-cw"></i><span>Atualizar dados</span></button>
+          </header>
+
+          <section class="channel-summary-grid" aria-label="Resumo dos canais">
+            <article>
+              <span class="summary-icon info"><i data-lucide="tv"></i></span>
+              <div><strong id="channelSummaryTotal">-</strong><span>Canais monitorados</span></div>
+            </article>
+            <article>
+              <span class="summary-icon success"><i data-lucide="activity"></i></span>
+              <div><strong id="channelSummaryStable">-</strong><span>Stable</span></div>
+            </article>
+            <article>
+              <span class="summary-icon danger"><i data-lucide="triangle-alert"></i></span>
+              <div><strong id="channelSummaryAttention">-</strong><span>Requerem atenção</span></div>
+            </article>
+            <article>
+              <span class="summary-icon violet"><i data-lucide="clock-3"></i></span>
+              <div><strong id="channelSummaryLast">-</strong><span>Última coleta</span></div>
+            </article>
+          </section>
+
+          <section class="users-card channel-list-card">
+            <div class="toolbar channel-toolbar">
+              <label class="toolbar-field search-field"><i data-lucide="search"></i><input id="channelSearch" placeholder="Buscar canal" /></label>
+              <label class="toolbar-field select-field"><select id="statusFilter" aria-label="Filtrar canais por status">
+                <option value="">Todos os status</option>
+                <option value="stable">Stable</option>
+                <option value="unstable">Unstable</option>
+                <option value="offline">Offline</option>
+                <option value="disabled">Desligado</option>
+                <option value="unknown">Unknown</option>
+              </select></label>
+              <span id="channelResultCount" class="toolbar-result">Carregando canais...</span>
+            </div>
+            <div class="table-wrap no-padding channel-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>N.</th><th>Canal</th><th>Status</th><th>Última mudança</th><th>Quedas</th><th>Tempo instável</th><th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="channelsBody"></tbody>
+              </table>
+            </div>
+            <div class="pagination channel-pagination"><span id="channelPageRange">-</span><div><button id="prevPage" class="ghost" type="button" aria-label="Página anterior"><i data-lucide="chevron-left"></i><span>Anterior</span></button><span id="pageInfo">1</span><button id="nextPage" class="ghost" type="button" aria-label="Próxima página"><span>Próxima</span><i data-lucide="chevron-right"></i></button></div></div>
+          </section>
+        </section>
+
+        <section id="settingsPage" class="page hidden">
+          <form id="settingsForm" class="settings-grid">
+            <label>URL CDN<input name="cdnBaseUrl" required /></label>
+            <label>Caminho canais<input name="cdnChannelPath" required /></label>
+            <label>Organização CDN<input name="cdnOrganizationName" required /></label>
+            <label>Usuário CDN<input name="cdnUsername" required /></label>
+            <label>Senha CDN<input name="cdnPassword" type="password" placeholder="Manter atual se vazio" /></label>
+            <label>Intervalo coleta (s)<input name="collectIntervalSeconds" type="number" min="30" required /></label>
+            <label>Horário reinício canais<input name="channelRestartTime" type="time" required /></label>
+            <label>Fuso reinício<input name="channelRestartTimezone" required /></label>
+            <label>Janela reinício (min)<input name="channelRestartWindowMinutes" type="number" min="5" max="240" required /></label>
+            <label>Cooldown alerta (min)<input name="alertCooldownMinutes" type="number" min="1" required /></label>
+            <label>Tempo mínimo ruim (s)<input name="alertMinProblemSeconds" type="number" min="0" required /></label>
+            <label>Tempo mínimo recuperação (s)<input name="alertMinRecoverySeconds" type="number" min="0" required /></label>
+            <label>Máx. alertas/canal/hora<input name="alertMaxPerChannelHour" type="number" min="1" required /></label>
+            <label>Máx. alertas/canal/dia<input name="alertMaxPerChannelDay" type="number" min="1" required /></label>
+            <label>Recorrente por hora<input name="alertRecurringFallsPerHour" type="number" min="1" required /></label>
+            <label>Recorrente por dia<input name="alertRecurringFallsPerDay" type="number" min="1" required /></label>
+            <label>Cooldown recorrente (h)<input name="alertRecurringCooldownHours" type="number" min="1" required /></label>
+            <label>Horário resumo 1<input name="alertSummaryTime1" type="time" required /></label>
+            <label>Horário resumo 2<input name="alertSummaryTime2" type="time" required /></label>
+            <label>Mostrar no resumo<select name="alertSummaryLimitMode"><option value="top10">Top 10</option><option value="top20">Top 20</option><option value="all">Todos</option></select></label>
+            <label>Máx. canais no WhatsApp<input name="alertSummaryMaxChannels" type="number" min="1" max="200" required /></label>
+            <label>Horário fechamento noite<input name="alertNightlyTime" type="time" required /></label>
+            <label>Top canais noite<input name="alertNightlyTopChannels" type="number" min="1" max="50" required /></label>
+            <label>Top VOD noite<input name="alertNightlyTopVod" type="number" min="1" max="50" required /></label>
+            <label>Agrupar se canais >=<input name="alertGroupThreshold" type="number" min="2" required /></label>
+            <label>Provider WhatsApp<select name="whatsappProvider"><option value="external_send">External Send</option><option value="evolution">Evolution API</option><option value="disabled">Desativado</option></select></label>
+            <label>Servidor Evolution<input name="whatsappEvolutionServer" placeholder="https://apizap.hostrios.com.br" /></label>
+            <label>Nome da instância<input name="whatsappInstanceName" placeholder="UNIR_ENVIOS" /></label>
+            <label>Token da instância<input name="whatsappInstanceToken" type="password" placeholder="Manter atual se vazio" /></label>
+            <label>SMTP host<input name="emailSmtpHost" placeholder="smtp.gmail.com" /></label>
+            <label>SMTP porta<input name="emailSmtpPort" type="number" min="1" required /></label>
+            <label>SMTP usuário<input name="emailSmtpUser" autocomplete="off" /></label>
+            <label>SMTP senha<input name="emailSmtpPass" type="password" placeholder="Manter atual se vazio" /></label>
+            <label>E-mail remetente<input name="emailFrom" type="email" placeholder="monitor@dominio.com.br" /></label>
+            <label>Notificar admin em<input name="emailAdminNotify" type="email" placeholder="admin@dominio.com.br" /></label>
+            <label>Cópia oculta padrão<input name="emailBccDefault" placeholder="email1@dominio.com,email2@dominio.com" /></label>
+            <label>Validade link senha (min)<input name="emailResetTokenMinutes" type="number" min="5" max="240" required /></label>
+            <label>Watchdog coleta (min)<input name="nocWatchdogMaxDelayMinutes" type="number" min="1" max="120" required /></label>
+            <label>Falha em massa >= canais<input name="nocMassOutageThreshold" type="number" min="2" max="500" required /></label>
+            <label>Queda bitrate (%)<input name="nocBitrateDropPercent" type="number" min="10" max="95" required /></label>
+            <label>Tempo queda bitrate (s)<input name="nocBitrateDropMinSeconds" type="number" min="0" max="3600" required /></label>
+            <label>Bitrate base mínimo (kbps)<input name="nocBitrateMinBaselineKbps" type="number" min="1" max="1000000" required /></label>
+            <label>Destino WhatsApp<input name="whatsappDestination" required /></label>
+            <label>Conexão<input name="whatsappConnectionName" required /></label>
+            <label>ID conexão<input name="whatsappConnectionId" required /></label>
+            <label class="check"><input name="alertsEnabled" type="checkbox" /> Alertas ativos</label>
+            <label class="check"><input name="alertSummaryEnabled" type="checkbox" /> Resumo agrupado ativo</label>
+            <label class="check"><input name="alertNightlyEnabled" type="checkbox" /> Fechamento da noite ativo</label>
+            <label class="check"><input name="alertSummarySendIfEmpty" type="checkbox" /> Enviar resumo sem queda</label>
+            <label class="check"><input name="alertSendRecovery" type="checkbox" /> Enviar recuperação individual</label>
+            <label class="check"><input name="emailEnabled" type="checkbox" /> E-mail SMTP ativo</label>
+            <label class="check"><input name="emailSmtpSecure" type="checkbox" /> SMTP SSL direto</label>
+            <label class="check"><input name="channelRestartEnabled" type="checkbox" /> Reiniciar canais toda madrugada</label>
+            <label class="check"><input name="channelStartDisabled" type="checkbox" /> Bloquear start/reinício de canais</label>
+            <button type="submit">Salvar configurações</button>
+          </form>
+          <div class="panel-card">
+            <div class="section-title-row">
+              <div>
+                <h3>Reinício automático dos canais</h3>
+                <p id="channelRestartAutomationStatus" class="muted-text">Carregando status da automação...</p>
+              </div>
+              <button id="restartChannelsNow" type="button" class="warning-action">Reiniciar agora</button>
+            </div>
+            <div id="channelRestartRuns" class="event-list"></div>
+          </div>
+        </section>
+
+        <section id="profilePage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>Minha conta</strong>
+              <h1>Perfil do usuário</h1>
+              <p>Atualize seus dados de acesso e troque sua senha com segurança.</p>
+            </div>
+          </div>
+          <section class="profile-grid">
+            <article class="users-card">
+              <h3>Dados do perfil</h3>
+              <form id="profileForm" class="settings-grid compact-profile">
+                <label>Nome<input name="name" required /></label>
+                <label>E-mail/login<input name="email" type="email" required /></label>
+                <label>Telefone<input name="phone" inputmode="tel" required /></label>
+                <label>Perfil<input name="role" disabled /></label>
+                <button type="submit">Salvar perfil</button>
+              </form>
+              <p id="profileMessage" class="muted-text"></p>
+            </article>
+            <article class="users-card">
+              <h3>Alterar senha</h3>
+              <form id="passwordForm" class="settings-grid compact-profile">
+                <label>Senha atual<input name="currentPassword" type="password" autocomplete="current-password" required /></label>
+                <label>Nova senha<input name="newPassword" type="password" autocomplete="new-password" minlength="8" required /></label>
+                <label>Confirmar nova senha<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required /></label>
+                <button type="submit">Alterar senha</button>
+              </form>
+              <p id="passwordMessage" class="muted-text"></p>
+            </article>
+            <article class="users-card">
+              <h3>Permissões do perfil</h3>
+              <div id="permissionSummary" class="event-list"></div>
+            </article>
+          </section>
+        </section>
+
+        <section id="usersPage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>Controle de acesso</strong>
+              <h1>Usuários do sistema</h1>
+              <p>Cadastro de operadores, administradores e visualização com login por senha ou código no telefone.</p>
+            </div>
+          </div>
+          <section class="users-card">
+            <h3>Novo usuário</h3>
+            <p class="muted-text">Administrador altera tudo. Operador acompanha operação sem configurações críticas. Visualização apenas consulta dashboards, canais, rede e alertas.</p>
+            <form id="userForm" class="user-form">
+              <input name="name" placeholder="Nome" required />
+              <input name="email" type="email" placeholder="E-mail" required />
+              <input name="phone" inputmode="tel" placeholder="Telefone para código" required />
+              <select name="role"><option value="viewer">Visualização</option><option value="operator">Operador</option><option value="admin">Admin</option></select>
+              <input name="password" type="password" placeholder="Senha inicial" required />
+              <button type="submit">Criar</button>
+            </form>
+            <section class="users-card inner-card">
+              <h3>Solicitações pendentes de acesso</h3>
+              <div id="registrationRequestsList"></div>
+            </section>
+            <div id="usersList"></div>
+          </section>
+        </section>
+
+        <section id="audiencePage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>Operação CDN</strong>
+              <h1>Canais mais assistidos</h1>
+              <p>Sessões ativas e ranking operacional dos canais com mais conexões agora.</p>
+            </div>
+            <button id="reloadAudience" class="ghost">Atualizar</button>
+          </div>
+          <div id="audienceSource" class="notice"></div>
+          <div class="charts audience-charts">
+            <article><h3>Top canais por conexões</h3><canvas id="audienceBitrateChart"></canvas></article>
+            <article>
+              <h3>Sessões ativas</h3>
+              <div id="audienceSessions" class="event-list"></div>
+            </article>
+          </div>
+          <section class="users-card">
+            <h3>Top operacional agora</h3>
+            <div id="audienceTopList" class="event-list"></div>
+          </section>
+          <section class="users-card">
+            <h3>Ranking operacional</h3>
+            <div class="table-wrap no-padding">
+              <table>
+                <thead><tr><th>Canal</th><th>N.</th><th>Status</th><th>Conexões</th><th>Runtime</th><th>Última leitura</th></tr></thead>
+                <tbody id="audienceChannels"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="devicesPage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>Gerencia de contas CDN</strong>
+              <h1>Limpar dispositivos</h1>
+              <p>Opções importadas do painel da CDN: sessão e sessões ativas.</p>
+            </div>
+            <button id="reloadDevices" class="ghost">Atualizar</button>
+          </div>
+          <section class="users-card">
+            <h3>Configuração de sessão da CDN</h3>
+            <form id="cdnSessionForm" class="settings-grid compact-settings">
+              <label>Tempo de vida (segundos)<input name="lifetime" type="number" min="30" max="864000" required /></label>
+              <label>Modo econômico<select name="economic"><option value="false">Não</option><option value="true">Sim</option></select></label>
+              <button type="submit">Salvar na CDN</button>
+            </form>
+          </section>
+          <section class="users-card">
+            <h3>Sessões ativas / dispositivos</h3>
+            <div class="toolbar">
+              <input id="deviceSearch" placeholder="Buscar login/usuário/dispositivo" />
+              <button id="searchCdnAccountDevices" class="ghost" type="button">Buscar conta</button>
+              <button id="clearLoginDevices" class="danger" type="button">Limpar login informado</button>
+              <button id="selectAllDevices" class="ghost">Selecionar todos</button>
+              <button id="clearAllDevices" class="danger">Limpar todos</button>
+            </div>
+            <p id="deviceSearchStatus" class="muted-text">A lista abaixo vem da grid real de sessões ativas da CDN. Para cliente com limite atingido, busque o login e limpe a conta mesmo se ela não aparecer ativa.</p>
+            <div id="cdnDevicesList"></div>
+            <button id="clearSelectedDevices" class="danger">Limpar selecionados</button>
+          </section>
+        </section>
+
+        <section id="cdnResourcesPage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>Mapa do painel original</strong>
+              <h1>Recursos CDN integrados</h1>
+              <p>Leitura autenticada dos links, formulários e ações detectadas no painel original da CDN.</p>
+            </div>
+            <button id="reloadCdnResources" class="ghost">Atualizar</button>
+          </div>
+          <section class="users-card">
+            <div class="section-head">
+              <div>
+                <h3>Organização automática da CDN</h3>
+                <p class="muted-text">Rotinas reais no painel CDN: editar número dos canais para ordem A-Z e aplicar categorias por regra operacional. Cada execução fica em auditoria.</p>
+              </div>
+              <div class="row-actions">
+                <button id="previewCdnCategoryOrganizer" class="ghost" type="button">Prévia categorias</button>
+                <button id="sortCdnNumbersPriority" class="danger" type="button">Ordenar prioridade</button>
+                <button id="sortCdnNumbersAz" class="danger" type="button">Ordenar canais A-Z</button>
+                <button id="syncCdnCategoriesMerge" class="ghost" type="button">Completar categorias</button>
+                <button id="syncCdnCategoriesReplace" class="danger" type="button">Reclassificar categorias</button>
+              </div>
+            </div>
+            <div id="cdnOrganizerStatus" class="notice"></div>
+            <div id="cdnOrganizerPreview" class="table-wrap no-padding"></div>
+            <h3>Jobs recentes</h3>
+            <div id="cdnOrganizerJobs" class="event-list"></div>
+          </section>
+          <section class="users-card highlight-card">
+            <div class="section-head">
+              <div>
+                <h3>Normalização de grupos e URLs</h3>
+                <p class="muted-text">Exclusivo para a CDN 45.184.114.99. Primeiro audita em dry-run; só depois aplica a regra RTMP &gt; hplay.tv/hubby.cx com backup.</p>
+              </div>
+              <div class="row-actions">
+                <button id="startStreamNormalizerDryRun" class="ghost" type="button">Auditar dry-run</button>
+                <button id="applyStreamNormalizer" class="danger" type="button" disabled>Aplicar correção</button>
+                <button id="rollbackStreamNormalizer" class="ghost" type="button" disabled>Rollback último apply</button>
+              </div>
+            </div>
+            <div id="streamNormalizerStatus" class="notice"></div>
+            <div id="streamNormalizerSummary" class="kpis bridge-kpis"></div>
+            <div id="streamNormalizerReport" class="table-wrap no-padding"></div>
+            <h3>Jobs de normalização</h3>
+            <div id="streamNormalizerJobs" class="event-list"></div>
+          </section>
+          <section class="users-card">
+            <h3>Recursos detectados</h3>
+            <p id="cdnResourcesMeta" class="muted-text"></p>
+            <div class="table-wrap no-padding">
+              <table>
+                <thead><tr><th>Recurso</th><th>Rota CDN</th><th>Status</th><th>No nosso painel</th><th>Observação</th></tr></thead>
+                <tbody id="cdnResourcesBody"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="users-card">
+            <h3>Ações e formulários encontrados</h3>
+            <div id="cdnResourcesActions" class="event-list"></div>
+          </section>
+        </section>
+
+        <section id="smartOrganizerPage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>CDN TV</strong>
+              <h1>Organização Inteligente</h1>
+              <p>A ordem usa audiência real da CDN como prioridade. O ranking brasileiro entra apenas quando ainda não existe audiência suficiente.</p>
+            </div>
+            <button id="reloadSmartOrganizer" class="ghost" type="button">Atualizar</button>
+          </div>
+          <section class="users-card">
+            <div class="section-head">
+              <div>
+                <h3>Configuração de cálculo</h3>
+                <p class="muted-text">Estas regras também ordenam M3U automática, exportações e prévias de migração entre CDNs.</p>
+              </div>
+            </div>
+            <form id="smartOrganizerForm" class="settings-grid compact-settings">
+              <label class="check"><input name="enabled" type="checkbox" /> Ativar organização inteligente nas listas</label>
+              <label class="check"><input name="useCdnAudience" type="checkbox" /> Usar audiência da CDN</label>
+              <label>Período de audiência<select name="audiencePeriod"><option value="24h">Últimas 24h</option><option value="7d">Últimos 7 dias</option><option value="30d">Últimos 30 dias</option></select></label>
+              <label class="check"><input name="prioritizeBahia" type="checkbox" /> Priorizar canais da Bahia</label>
+              <label class="check"><input name="prioritizeSports" type="checkbox" /> Priorizar esportes</label>
+              <label class="check"><input name="groupRadios" type="checkbox" /> Agrupar rádios</label>
+              <label class="check"><input name="groupOpenBroadcasters" type="checkbox" /> Agrupar emissoras abertas</label>
+              <label class="check"><input name="sortRestAz" type="checkbox" /> Ordenar restante A-Z</label>
+              <button type="submit">Salvar regras</button>
+            </form>
+          </section>
+          <section class="users-card highlight-card">
+            <div class="section-head">
+              <div>
+                <h3>Prévia antes de aplicar</h3>
+                <p id="smartOrganizerSummary" class="muted-text">Clique em gerar prévia para calcular a ordem sem alterar a CDN.</p>
+              </div>
+              <div class="row-actions">
+                <button id="previewSmartOrganizer" class="ghost" type="button">Gerar prévia</button>
+                <button id="applySmartOrganizer" class="danger" type="button" disabled>Aplicar na CDN</button>
+              </div>
+            </div>
+            <div id="smartOrganizerStatus" class="notice"></div>
+            <div id="smartOrganizerPreview" class="table-wrap no-padding"></div>
+          </section>
+          <section class="users-card">
+            <h3>Jobs recentes</h3>
+            <div id="smartOrganizerJobs" class="event-list"></div>
+          </section>
+        </section>
+
+        <section id="streamSwapPage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>Operação CDN</strong>
+              <h1>Troca de Fluxos</h1>
+              <p>Busque canais, selecione exatamente o que será alterado e gere uma prévia antes de aplicar no grupo de entrada da CDN.</p>
+            </div>
+          </div>
+          <section class="swap-wizard users-card">
+            <div class="wizard-step active"><span>1</span><strong>Lista nova</strong><small id="wizardListStatus">Aguardando M3U</small></div>
+            <div class="wizard-step"><span>2</span><strong>Canais CDN</strong><small id="wizardChannelStatus">Nenhum canal selecionado</small></div>
+            <div class="wizard-step"><span>3</span><strong>Prévia segura</strong><small id="wizardPreviewStatus">Não gerada</small></div>
+            <div class="wizard-step"><span>4</span><strong>Aplicação</strong><small id="wizardApplyStatus">Bloqueada até revisar</small></div>
+          </section>
+          <section id="m3uBulkSection" class="users-card highlight-card m3u-bulk-card">
+            <div class="section-head">
+              <div>
+                <h3>Prévia da troca</h3>
+                <p class="muted-text">Informe uma URL, cole a lista ou envie um arquivo M3U já baixado. Depois selecione abaixo os canais da CDN que devem receber os novos fluxos.</p>
+              </div>
+            </div>
+            <form id="m3uBulkForm" class="m3u-bulk-form">
+              <label>Nome da operação<input name="name" placeholder="Atualização Navega Maio" required /></label>
+              <label>URL da M3U nova<input name="sourceUrl" placeholder="https://provedor/lista.m3u" /></label>
+              <label>Ação na CDN<select name="mode">
+                <option value="add">Adicionar novo grupo de entrada</option>
+                <option value="replace">Adicionar novo e remover entradas antigas</option>
+              </select></label>
+              <label>Arquivo M3U local<input id="m3uBulkFile" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl,text/plain" /></label>
+              <button id="clearUploadedM3uTop" class="danger" type="button" disabled>Excluir lista enviada</button>
+              <label class="check bulk-filter"><input id="m3uOnlyCdnChannels" type="checkbox" checked /> Manter somente canais encontrados na CDN</label>
+              <label class="bulk-textarea">Ou cole a M3U aqui<textarea name="m3uText" placeholder="Cole aqui o conteúdo #EXTM3U, se preferir não enviar arquivo."></textarea></label>
+              <button type="submit">Gerar prévia segura</button>
+            </form>
+            <div id="m3uFileEditor" class="m3u-file-editor hidden">
+              <div class="section-head">
+                <div>
+                  <h3>Lista carregada do arquivo</h3>
+                  <p id="m3uFileSummary" class="muted-text"></p>
+                </div>
+                <button id="clearM3uFileEditor" class="danger" type="button">Excluir lista enviada</button>
+              </div>
+              <div id="m3uFileRows" class="m3u-file-rows"></div>
+            </div>
+            <div id="m3uBulkStatus" class="notice"></div>
+            <div class="toolbar">
+              <button id="selectAllM3uBulkReady" class="ghost" type="button" disabled>Selecionar todos prontos</button>
+              <button id="clearAllM3uBulkReady" class="ghost" type="button" disabled>Desmarcar todos</button>
+              <span id="m3uBulkSelectionCount" class="muted-text">0 selecionados</span>
+              <button id="applyM3uBulkSelected" class="danger" type="button" disabled>Aplicar selecionados na CDN</button>
+            </div>
+            <div id="m3uBulkItems" class="table-wrap no-padding"></div>
+            <h3>Operações recentes</h3>
+            <div id="m3uBulkJobs" class="event-list"></div>
+          </section>
+          <section class="users-card highlight-card">
+            <div class="section-head">
+              <div>
+                <h3>Limpeza segura de entradas duplicadas</h3>
+                <p class="muted-text">Use depois de revisar um canal. O painel mostra os grupos/URLs duplicados e só remove o que você confirmar.</p>
+              </div>
+            </div>
+            <div class="toolbar">
+              <input id="duplicateChannelInput" placeholder="ID externo do canal CDN, ex: 3089231" />
+              <button id="previewDuplicateStreams" class="ghost" type="button">Ver duplicados</button>
+              <button id="cleanupDuplicateStreams" class="danger" type="button" disabled>Remover selecionados</button>
+            </div>
+            <div class="toolbar">
+              <input id="manualStreamIdsInput" placeholder="IDs das entradas para excluir, ex: 7071,7054" />
+              <button id="cleanupManualStreams" class="danger" type="button">Excluir entradas por ID</button>
+            </div>
+            <div id="duplicateStreamsStatus" class="notice"></div>
+            <div id="duplicateStreamsList" class="table-wrap no-padding"></div>
+          </section>
+          <section class="users-card highlight-card">
+            <div class="section-head">
+              <div>
+                <h3>Selecionar canais para troca</h3>
+                <p class="muted-text">A busca usa a base coletada da CDN. Offline/desativados entram na lista, mas a prévia bloqueia a aplicação neles.</p>
+              </div>
+            </div>
+            <div class="toolbar">
+              <input id="swapChannelSearch" placeholder="Buscar canal pelo nome ou número" />
+              <select id="swapStatusFilter">
+                <option value="">Todos status</option>
+                <option value="stable">Stable</option>
+                <option value="unstable">Unstable</option>
+                <option value="offline">Offline</option>
+              </select>
+              <button id="searchSwapChannels" class="ghost" type="button">Buscar canais</button>
+            </div>
+            <div id="swapSelectedList" class="selected-list"></div>
+            <div class="table-wrap no-padding">
+              <table>
+                <thead><tr><th></th><th>N.</th><th>Canal</th><th>Status</th><th>Bitrate</th><th>Última coleta</th></tr></thead>
+                <tbody id="swapChannelsBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="cdnMigrationPage" class="page hidden migration-page">
+          <div class="migration-hero">
+            <div>
+              <strong>CDN TV Monitor</strong>
+              <h1>Migração entre CDNs</h1>
+              <p>Fluxo operacional: CDN origem 45.184.114.99 → CDN destino 191.227.132.53. A prévia bloqueia inversão, duplicidade e sobrescrita sem backup.</p>
+            </div>
+            <div class="migration-hero-actions">
+              <button id="mapCdnMigrationChannels" class="ghost" type="button">Mapear canais</button>
+              <button id="rollbackCdnMigrationLast" class="ghost" type="button" disabled>Desfazer última operação</button>
+            </div>
+          </div>
+
+          <section class="users-card">
+            <div class="section-head">
+              <div>
+                <h3>Cadastro de CDNs</h3>
+                <p class="muted-text">Adicione aqui todas as CDNs que podem participar do espelhamento. Cada CDN ativa pode ser usada como origem ou destino.</p>
+              </div>
+            </div>
+            <form id="cdnDestinationForm" class="migration-destination-form">
+              <input type="hidden" name="id" />
+              <label>Nome da CDN<input name="name" placeholder="CDN L2K" required /></label>
+              <label>URL base<input name="baseUrl" placeholder="http://191.227.132.53:8089" required /></label>
+              <label>Usuário<input name="username" autocomplete="off" required /></label>
+              <label>Senha<input name="password" type="password" autocomplete="new-password" placeholder="Obrigatória ao criar" /></label>
+              <label>Organização<input name="organizationName" value="Main Org." /></label>
+              <label>Status<select name="active"><option value="true">Ativa</option><option value="false">Inativa</option></select></label>
+              <label class="check role-check"><input name="useAsSource" type="checkbox" checked /> Usar como origem</label>
+              <label class="check role-check"><input name="useAsDestination" type="checkbox" checked /> Usar como destino</label>
+              <textarea name="notes" placeholder="Observações internas"></textarea>
+              <button type="submit">Salvar CDN</button>
+            </form>
+            <div id="cdnDestinationsList" class="event-list"></div>
+          </section>
+
+          <section class="migration-console">
+            <form id="cdnMigrationPreviewForm" class="cdn-migration-preview-form">
+              <div class="cdn-route-card">
+                <strong>1. CDN origem</strong>
+                <small>Fonte dos canais e fluxos. Para esta operação, use 45.184.114.99.</small>
+                <select name="sourceId" required></select>
+              </div>
+              <div class="cdn-route-card">
+                <strong>2. CDN destino</strong>
+                <small>CDN que receberá atualização de fluxo. Para esta operação, use 191.227.132.53.</small>
+                <select name="destinationId" required></select>
+              </div>
+              <div class="cdn-route-options">
+                <label>Limite de canais<input name="limit" type="number" min="1" max="1000" value="500" /></label>
+                <label class="check"><input name="stableOnly" type="checkbox" /> Somente Stable</label>
+                <label class="check"><input name="ignoreOffline" type="checkbox" checked /> Ignorar Offline</label>
+                <label class="check"><input name="ignoreUnstable" type="checkbox" /> Ignorar Unstable</label>
+                <label class="check"><input name="ignoreDisabled" type="checkbox" checked /> Ignorar desligados</label>
+                <label class="check"><input name="allowUpdate" type="checkbox" checked /> Atualizar existentes</label>
+                <label class="check"><input name="allowCreate" type="checkbox" checked /> Criar canais ausentes com fluxo e categoria</label>
+                <button type="submit">Gerar prévia</button>
+              </div>
+            </form>
+            <div class="info-callout">
+              Esta operação considera apenas fluxos HTTP, HTTPS, HLS ou M3U vindos da CDN 45. RTMP, RTSP e SRT ficam ignorados na prévia. Ao aplicar atualizações, o painel primeiro cria e valida o fluxo novo na CDN destino. Só depois remove o input/URL antigo da CDN 191 nos canais alterados com sucesso.
+            </div>
+            <div class="migration-kpis">
+              <article><span>Total na origem</span><strong id="cdnMigTotal">0</strong><small>canais mapeados</small></article>
+              <article><span>Já existem</span><strong id="cdnMigExisting">0</strong><small>sem duplicar</small></article>
+              <article><span>Serão criados</span><strong id="cdnMigCreates">0</strong><small>canais</small></article>
+              <article><span>Atualizarão fluxo</span><strong id="cdnMigUpdates">0</strong><small>com backup</small></article>
+              <article><span>Categorias a criar</span><strong id="cdnMigCategories">0</strong><small>faltantes</small></article>
+              <article><span>Erros</span><strong id="cdnMigErrors">0</strong><small>bloqueios</small></article>
+            </div>
+            <div id="cdnMigrationProgress" class="migration-progress hidden">
+              <div class="migration-progress-head">
+                <strong id="cdnMigrationProgressTitle">Mapeando CDNs</strong>
+                <span id="cdnMigrationProgressElapsed">0s</span>
+              </div>
+              <div class="progress-line"><span id="cdnMigrationProgressBar"></span></div>
+              <ol>
+                <li id="cdnProgressStepSource">Lendo canais da CDN origem</li>
+                <li id="cdnProgressStepDestination">Consultando canais e fluxos da CDN destino</li>
+                <li id="cdnProgressStepCompare">Comparando nomes, categorias e URLs</li>
+                <li id="cdnProgressStepPersist">Salvando prévia e estatísticas</li>
+              </ol>
+            </div>
+            <div id="cdnMigrationStatus" class="notice"></div>
+            <div class="migration-toolbar">
+              <button id="selectAllCdnMigrationReady" class="ghost" type="button" disabled>Selecionar todos prontos</button>
+              <button id="selectCdnMigrationCreates" class="ghost" type="button" disabled>Criar canais faltantes</button>
+              <button id="selectCdnMigrationUpdates" class="ghost" type="button" disabled>Atualizar fluxos diferentes</button>
+              <button id="selectCdnMigrationAllSync" type="button" disabled>Sincronizar tudo</button>
+              <button id="clearCdnMigrationSelection" class="ghost" type="button" disabled>Desmarcar todos</button>
+              <button id="exportCdnMigrationCsv" class="ghost" type="button" disabled>Exportar CSV</button>
+              <button id="syncCdnMigrationCategories" class="ghost" type="button" disabled>Criar categorias faltantes</button>
+              <span id="cdnMigrationSelectionCount" class="muted-text">0 selecionados</span>
+              <button id="applyCdnMigrationSelected" class="danger" type="button" disabled>Aplicar selecionados</button>
+            </div>
+            <div id="cdnMigrationItems" class="migration-compare"></div>
+          </section>
+
+          <section class="users-card">
+            <h3>Operações recentes</h3>
+            <div id="cdnMigrationJobs" class="event-list"></div>
+          </section>
+        </section>
+
+        <section id="m3uPage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>Listas CDN</strong>
+              <h1>Buscar M3U</h1>
+              <p>Busque, gere e baixe listas M3U da CDN sem misturar com a troca de fluxos.</p>
+            </div>
+            <div class="hero-actions">
+              <button id="scanM3uLinks" class="ghost" type="button">Buscar links extras</button>
+            </div>
+          </div>
+          <section class="users-card">
+            <h3>Buscar M3U automática pela CDN</h3>
+            <p class="muted-text">Use primeiro estes botões. Eles montam a lista automaticamente pelos canais da CDN e pela saída padrão do player: <code>45.184.114.99:1923/UID/720p/chunks.m3u8</code>. Canais Offline ou desativados no painel nunca entram na lista.</p>
+            <div class="toolbar">
+              <button id="previewCdnAutoM3u" class="ghost">Verificar canais</button>
+              <button id="downloadCdnAutoM3u">Baixar M3U automático</button>
+              <button id="downloadCdnAutoActiveM3u" class="ghost">Baixar canais ativos</button>
+              <button id="downloadCdnAutoStableM3u" class="ghost">Baixar somente Stable</button>
+              <button id="downloadUnifiedM3u" class="ghost">Baixar M3U único cadastrado</button>
+            </div>
+            <div class="progress-line"><span id="m3uProgressBar"></span></div>
+            <div id="m3uAutoStatus" class="notice"></div>
+          </section>
+          <section class="users-card">
+            <h3>Buscar links extras M3U/stream</h3>
+            <p class="muted-text">A busca de links extras varre páginas do painel e pode levar de 20 a 40 segundos. É normal voltar vazia quando o link não fica no HTML, porque a M3U automática acima já usa os UIDs reais dos canais.</p>
+            <form id="m3uForm" class="provider-form">
+              <input name="name" placeholder="Nome da lista" required />
+              <input name="sourceUrl" placeholder="http://45.../lista.m3u ou link do player" required />
+              <input name="providerName" placeholder="Provedor/revenda" />
+              <select name="active"><option value="true">Ativo</option><option value="false">Inativo</option></select>
+              <textarea name="notes" placeholder="Observações"></textarea>
+              <button type="submit">Salvar</button>
+            </form>
+            <div id="m3uScanResults" class="event-list"></div>
+            <div id="m3uLinksList"></div>
+          </section>
+        </section>
+
+        <section id="auditPage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>Auditoria</strong>
+              <h1>Logs / Auditoria</h1>
+              <p>Eventos reais de login, alertas, alterações, M3U, dispositivos e integrações.</p>
+            </div>
+          </div>
+          <div class="toolbar">
+            <input id="auditActionFilter" placeholder="Filtrar ação, ex: login, m3u, whatsapp" />
+            <button id="reloadAudit" class="ghost">Atualizar</button>
+          </div>
+          <section class="users-card">
+            <div id="auditLogsList" class="event-list"></div>
+          </section>
+        </section>
+
+        <section id="cdnAuthPage" class="page hidden">
+          <div class="auth-url">
+            <h3>Link para configurar no lado da CDN</h3>
+            <code id="cdnAuthUrl"></code>
+          </div>
+          <section class="users-card">
+            <h3>Usuários autorizados na API CDN</h3>
+            <form id="cdnAuthUserForm" class="user-form">
+              <input name="username" placeholder="Usuário/login" required />
+              <input name="password" type="password" placeholder="Senha" required />
+              <input name="packageName" placeholder="Pacote CDN, ex: Total" value="Total" required />
+              <select name="active"><option value="true">Ativo</option><option value="false">Inativo</option></select>
+              <button type="submit">Salvar</button>
+            </form>
+            <div id="cdnAuthUsersList"></div>
+          </section>
+          <section class="users-card">
+            <h3>Números que recebem alertas</h3>
+            <form id="recipientForm" class="settings-grid compact-settings">
+              <input name="name" placeholder="Nome" value="Operação" required />
+              <input name="phone" placeholder="5983092517" required />
+              <select name="active"><option value="true">Ativo</option><option value="false">Inativo</option></select>
+              <label class="check"><input name="alertIndividual" type="checkbox" checked /> Individual</label>
+              <label class="check"><input name="alertSummary" type="checkbox" checked /> Resumo 12/00</label>
+              <label class="check"><input name="alertNightly" type="checkbox" checked /> Final da noite</label>
+              <label class="check"><input name="alertAutomation" type="checkbox" checked /> Automação</label>
+              <label>Silêncio início<input name="quietStart" type="time" /></label>
+              <label>Silêncio fim<input name="quietEnd" type="time" /></label>
+              <input name="notes" placeholder="Observação, grupo ou regra especial" />
+              <button type="submit">Cadastrar número</button>
+            </form>
+            <div id="recipientsList"></div>
+          </section>
+          <section class="users-card">
+            <h3>Logs recentes de autenticação</h3>
+            <div id="cdnAuthLogs"></div>
+          </section>
+        </section>
+
+        <section id="bridgePage" class="page hidden">
+          <div class="auth-url">
+            <h3>URL única para configurar na CDN TV</h3>
+            <code id="bridgeUrl"></code>
+          </div>
+          <div class="kpis bridge-kpis">
+            <article><span>Consultas 24h</span><strong id="bridgeTotal">0</strong><small>Total recebido</small></article>
+            <article><span>Autorizadas</span><strong id="bridgeAuthorized">0</strong><small>Cliente encontrado</small></article>
+            <article><span>Negadas</span><strong id="bridgeDenied">0</strong><small>Nenhum provedor autorizou</small></article>
+            <article><span>Timeouts</span><strong id="bridgeTimeouts">0</strong><small>APIs lentas</small></article>
+            <article><span>Tempo médio</span><strong id="bridgeAvg">0ms</strong><small>Resposta média</small></article>
+          </div>
+          <section class="users-card">
+            <h3>Chaves e credenciais de integração</h3>
+            <form id="credentialForm" class="provider-form">
+              <input name="name" placeholder="Nome da integração" required />
+              <input name="integrationKey" placeholder="Chave pública/identificador" />
+              <input name="key" type="password" placeholder="Key" />
+              <input name="token" type="password" placeholder="Token" />
+              <input name="secret" type="password" placeholder="Secret" />
+              <select name="active"><option value="true">Ativo</option><option value="false">Inativo</option></select>
+              <textarea name="notes" placeholder="Observações"></textarea>
+              <button type="submit">Salvar chave</button>
+            </form>
+            <div id="credentialsList"></div>
+          </section>
+          <section class="users-card">
+            <h3>Bloqueio MKAuth por atraso</h3>
+            <form id="mkauthForm" class="settings-grid compact-settings">
+              <label>Ativar bloqueio<select name="enabled"><option value="false">Desativado</option><option value="true">Ativo</option></select></label>
+              <label>Host<input name="host" placeholder="http://45.184.112.245" /></label>
+              <label>Endpoint<input name="endpoint" placeholder="/api/client-status" /></label>
+              <label>Método<select name="method"><option>GET</option><option>POST</option></select></label>
+              <label>Timeout ms<input name="timeoutMs" type="number" min="1000" value="8000" /></label>
+              <label>Credencial<select name="credentialId"><option value="">Sem credencial</option></select></label>
+              <label>Cache segundos<input name="cacheTtlSeconds" type="number" min="10" value="120" /></label>
+              <label>Se MKAuth offline<select name="offlinePolicy"><option value="allow">Permitir</option><option value="block">Bloquear</option></select></label>
+              <label>Auto instável<select name="channelAutoEnabled"><option value="false">Desativado</option><option value="true">Ativo</option></select></label>
+              <label>Min. instável<input name="channelAutoMinUnstableMinutes" type="number" min="1" value="30" /></label>
+              <label>Ocorrências<input name="channelAutoOccurrences" type="number" min="1" value="3" /></label>
+              <label>Ação<select name="channelAutoMode"><option value="suggest">Sugerir</option><option value="alert_only">Só alertar</option><option value="disable">Desativar no painel</option></select></label>
+              <label>Notificar<select name="channelAutoNotifyBeforeDisable"><option value="true">Sim</option><option value="false">Não</option></select></label>
+              <button type="submit">Salvar MKAuth</button>
+            </form>
+            <div id="mkauthLogs"></div>
+            <h3>Canais desativados/sugeridos</h3>
+            <div id="disabledChannelsList"></div>
+          </section>
+          <section class="users-card">
+            <h3>Provedores de autenticação</h3>
+            <form id="providerForm" class="provider-form">
+              <input name="name" placeholder="Nome do provedor" required />
+              <input name="apiUrl" placeholder="https://infotech.sgp.net.br/api/cdntv/auth" required />
+              <select name="integrationType"><option>SGP</option><option>Hubsoft</option><option>Technobox</option><option>Generico</option></select>
+              <select name="method"><option>GET</option><option>POST</option></select>
+              <input name="priority" type="number" min="1" value="10" required />
+              <input name="timeoutMs" type="number" min="1000" value="8000" required />
+              <input name="token" type="password" placeholder="Token/API Key opcional" />
+              <select name="active"><option value="true">Ativo</option><option value="false">Inativo</option></select>
+              <textarea name="notes" placeholder="Observações internas"></textarea>
+              <button type="submit">Adicionar URL</button>
+            </form>
+            <div id="providersList"></div>
+          </section>
+          <section class="users-card">
+            <h3>Logs recentes da ponte</h3>
+            <div class="toolbar">
+              <input id="bridgeLogSearch" placeholder="Filtrar login" />
+              <select id="bridgeLogStatus"><option value="">Todos</option><option value="authorized">Autorizado</option><option value="denied">Negado</option><option value="timeout">Timeout</option><option value="error">Erro</option></select>
+            </div>
+            <div id="bridgeLogs"></div>
+          </section>
+          <section class="charts bridge-charts">
+            <article><h3>Consultas por hora</h3><canvas id="bridgeHourlyChart"></canvas></article>
+            <article><h3>Autorizadas x Negadas</h3><canvas id="bridgeAuthChart"></canvas></article>
+            <article><h3>Falhas por URL</h3><canvas id="bridgeFailuresChart"></canvas></article>
+            <article><h3>Uso por provedor</h3><canvas id="bridgeUsedChart"></canvas></article>
+            <article><h3>Tempo médio por URL</h3><canvas id="bridgeAvgChart"></canvas></article>
+            <article><h3>Bloqueios MKAuth por hora</h3><canvas id="mkauthBlockedChart"></canvas></article>
+          </section>
+        </section>
+
+        <section id="helpPage" class="page hidden">
+          <div class="hero-panel compact-hero">
+            <div>
+              <strong>Ajuda operacional</strong>
+              <h1>Como usar o Monitor CDN TV</h1>
+              <p>Guia rápido para operação, alertas, autenticação, listas M3U, dispositivos e NOC.</p>
+            </div>
+          </div>
+
+          <section class="help-grid">
+            <article class="help-card">
+              <h3><i data-lucide="layout-dashboard"></i>Dashboard</h3>
+              <ul>
+                <li>Use a tela inicial para acompanhar Stable, Unstable, Offline, quedas do dia, última coleta e conexões ativas.</li>
+                <li>Quando os cards ficarem zerados, verifique primeiro se a sessão está válida e se o worker mostra última coleta `success`.</li>
+                <li>O gráfico Stable x Unstable x Offline usa os dados persistidos pela coleta, não valores simulados.</li>
+              </ul>
+            </article>
+
+            <article class="help-card">
+              <h3><i data-lucide="tv"></i>Canais CDN</h3>
+              <ul>
+                <li>Pesquise por nome ou número do canal para ver status atual, bitrate, runtime, última alteração e histórico.</li>
+                <li>`Desligado` é tratado como desligamento manual. `Unstable` com 0 kbps é tratado como Offline real.</li>
+                <li>Use o histórico do canal para validar quando caiu, quando voltou e quanto tempo ficou fora.</li>
+              </ul>
+            </article>
+
+            <article class="help-card">
+              <h3><i data-lucide="siren"></i>Canais em Atenção</h3>
+              <ul>
+                <li>Mostra canais com mais quedas, maior tempo fora, criticidade, canais silenciados e canais acompanhados.</li>
+                <li>Use `silenciar` para parar alertas de um canal específico sem perder histórico.</li>
+                <li>Use `acompanhar` para destacar canais importantes no NOC e nos relatórios.</li>
+              </ul>
+            </article>
+
+            <article class="help-card">
+              <h3><i data-lucide="monitor-dot"></i>NOC ao vivo</h3>
+              <ul>
+                <li>O NOC consolida watchdog da coleta, falha em massa, anomalias de bitrate e confiabilidade por canal.</li>
+                <li>Use janela de manutenção para pausar alertas durante intervenção programada global ou por canal.</li>
+                <li>Status crítico pode indicar problema real na operação, mesmo quando a coleta está funcionando.</li>
+              </ul>
+            </article>
+
+            <article class="help-card">
+              <h3><i data-lucide="bell-ring"></i>Alertas WhatsApp</h3>
+              <ul>
+                <li>Alertas individuais respeitam tempo mínimo ruim, cooldown e limite diário por canal.</li>
+                <li>Recuperação só envia mensagem se antes houve alerta de queda.</li>
+                <li>Resumo agrupado sai nos horários configurados, evitando repetir o mesmo canal várias vezes.</li>
+              </ul>
+            </article>
+
+            <article class="help-card">
+              <h3><i data-lucide="bar-chart-3"></i>Mais assistidos</h3>
+              <ul>
+                <li>A tela usa conexões reais quando a CDN/Prometheus expõe métrica de viewers por canal.</li>
+                <li>Quando a CDN não expõe viewers, o painel informa a limitação e não inventa audiência.</li>
+                <li>Use o relatório final da noite para receber canais e VODs mais consumidos quando houver dados disponíveis.</li>
+              </ul>
+            </article>
+
+            <article class="help-card">
+              <h3><i data-lucide="list-video"></i>Buscar M3U</h3>
+              <ul>
+                <li>`Gerar lista automática` monta M3U com nomes reais e UIDs dos canais capturados na CDN.</li>
+                <li>`Baixar lista ativa` remove canais Offline/Unstable conforme a regra escolhida.</li>
+                <li>Links extras podem demorar porque a busca varre páginas autenticadas do painel sem sobrecarregar a CDN.</li>
+              </ul>
+            </article>
+
+            <article class="help-card">
+              <h3><i data-lucide="monitor-x"></i>Limpar dispositivos</h3>
+              <ul>
+                <li>Busque por login, usuário ou dispositivo antes de limpar sessões.</li>
+                <li>Limpezas são registradas em auditoria.</li>
+                <li>Se nenhuma sessão aparecer, a CDN não retornou dispositivos ativos para a consulta atual.</li>
+              </ul>
+            </article>
+
+            <article class="help-card">
+              <h3><i data-lucide="route"></i>Ponte Multi Provedor</h3>
+              <ul>
+                <li>Configure a URL única do painel na CDN para centralizar autenticação.</li>
+                <li>Os provedores são consultados pela ordem definida e o primeiro que autorizar encerra a busca.</li>
+                <li>Timeouts, negados, MKAuth e provedor utilizado ficam registrados nos logs da ponte.</li>
+              </ul>
+            </article>
+
+            <article class="help-card">
+              <h3><i data-lucide="key-round"></i>Auth CDN</h3>
+              <ul>
+                <li>Cadastre usuários autorizados quando quiser usar autenticação local do painel.</li>
+                <li>Cadastre números de alerta com preferências individuais, resumo, final da noite e horário silencioso.</li>
+                <li>Tokens e credenciais sensíveis ficam protegidos no backend e não aparecem no frontend.</li>
+              </ul>
+            </article>
+
+            <article class="help-card">
+              <h3><i data-lucide="users"></i>Usuários do sistema</h3>
+              <ul>
+                <li>Administradores gerenciam usuários, aprovam solicitações, bloqueiam acesso e redefinem senha.</li>
+                <li>Operador pode acompanhar operação conforme permissões liberadas.</li>
+                <li>Somente visualização não executa ações administrativas.</li>
+              </ul>
+            </article>
+
+            <article class="help-card">
+              <h3><i data-lucide="sliders-horizontal"></i>Configurações</h3>
+              <ul>
+                <li>Configure CDN, intervalo de coleta, Evolution, e-mail, regras de alerta, resumo e NOC.</li>
+                <li>Senhas e tokens não devem ser colocados no código; use painel ou `.env`.</li>
+                <li>Após alterar regras críticas, acompanhe logs do worker para confirmar a próxima coleta.</li>
+              </ul>
+            </article>
+
+            <article class="help-card">
+              <h3><i data-lucide="clipboard-list"></i>Auditoria</h3>
+              <ul>
+                <li>Consulte login, alteração de configuração, envio de alerta, M3U, limpeza de dispositivo e ações automáticas.</li>
+                <li>Use filtros por ação para investigar falha operacional.</li>
+                <li>Erros de integração devem aparecer aqui e também nos logs do container.</li>
+              </ul>
+            </article>
+
+            <article class="help-card">
+              <h3><i data-lucide="terminal"></i>Comandos úteis</h3>
+              <ul>
+                <li>Ver containers: `docker-compose ps` em `/opt/cdn-tv-monitor`.</li>
+                <li>Logs do app: `docker-compose logs -f cdn-tv-monitor-app`.</li>
+                <li>Logs do worker: `docker-compose logs -f cdn-tv-monitor-worker`.</li>
+                <li>Healthcheck local: `curl http://127.0.0.1:8097/health`.</li>
+              </ul>
+            </article>
+          </section>
+        </section>
+      </section>
+    </div>
+
+    <dialog id="historyDialog">
+      <header><h3>Histórico do canal</h3><button onclick="document.getElementById('historyDialog').close()">Fechar</button></header>
+      <div id="historyContent"></div>
+    </dialog>
+
+    <dialog id="channelStreamsDialog">
+      <header><h3 id="channelStreamsTitle">Fluxos do canal</h3><button onclick="document.getElementById('channelStreamsDialog').close()">Fechar</button></header>
+      <div id="channelStreamsStatus" class="stream-dialog-status"></div>
+      <div id="channelStreamsContent" class="stream-dialog-content"></div>
+    </dialog>
+
+    <script src="/app.js?v=20260730-ui-normalization"></script>
+    <script>
+      (() => {
+        const token = localStorage.getItem("cdnMonitorToken");
+        if (!token) return;
+        const put = (id, value) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = value;
+        };
+        fetch("/api/dashboard", { headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, cache: "no-store" })
+          .then((res) => res.ok ? res.json() : null)
+          .then((data) => {
+            if (!data || !data.kpi) return;
+            put("kpiStable", data.kpi.stable || 0);
+            put("kpiUnstable", data.kpi.unstable || 0);
+            put("kpiOffline", data.kpi.offline || 0);
+            put("kpiFallen", data.kpi.fallen_today || 0);
+            put("kpiLast", data.lastRun?.finished_at ? new Date(data.lastRun.finished_at).toLocaleTimeString("pt-BR") : "-");
+            put("kpiConnections", data.channelConnections?.total || 0);
+          })
+          .catch(() => {});
+      })();
+    </script>
+  </body>
+</html>

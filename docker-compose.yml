@@ -1,0 +1,59 @@
+version: "2.4"
+
+services:
+  cdn-tv-monitor-db:
+    image: postgres:16-alpine
+    container_name: cdn-tv-monitor-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cdn_monitor
+      POSTGRES_USER: cdn_monitor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cdn_monitor_strong_password}
+    volumes:
+      - cdn_tv_monitor_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cdn_monitor -d cdn_monitor"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cdn-tv-monitor-app:
+    build: .
+    container_name: cdn-tv-monitor-app
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${APP_PORT:-8097}:8097"
+    volumes:
+      - ./backups:/app/backups
+    depends_on:
+      cdn-tv-monitor-db:
+        condition: service_healthy
+    networks:
+      - default
+      - open_stack
+    command: sh -c "node dist/src/db/migrate.js && node dist/src/db/seed.js && node dist/src/server.js"
+
+  cdn-tv-monitor-worker:
+    build: .
+    container_name: cdn-tv-monitor-worker
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./backups:/app/backups
+    depends_on:
+      cdn-tv-monitor-db:
+        condition: service_healthy
+    networks:
+      - default
+      - open_stack
+    command: sh -c "node dist/src/db/migrate.js && node dist/src/worker.js"
+
+volumes:
+  cdn_tv_monitor_pgdata:
+    name: cdn_tv_monitor_pgdata
+
+networks:
+  open_stack:
+    external: true
+    name: atendechat-open-stack_open_stack

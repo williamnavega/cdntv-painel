@@ -1,0 +1,12 @@
+node_modules
+dist
+backups
+.git
+.env
+*.log
+*.tar
+*.tar.gz
+*.tgz
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
